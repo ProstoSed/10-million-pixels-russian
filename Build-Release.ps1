@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$GamePath,
     [string]$Python = 'python',
-    [string]$Version = '0.1.1'
+    [string]$Version = '0.1.2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,8 +13,9 @@ $compiler = Join-Path $Matches[2] "$($Matches[1])/Roslyn/bincore/csc.dll"
 $refs = @('mscorlib', 'System', 'System.Core', 'netstandard', 'UnityEngine.CoreModule',
     'UnityEngine.TextRenderingModule', 'UnityEngine.TextCoreFontEngineModule',
     'UnityEngine.TextCoreTextEngineModule', 'UnityEngine.UI', 'Unity.TextMeshPro', 'Unity.Localization',
-    'Unity.ResourceManager', 'Unity.Addressables') | ForEach-Object { "/r:$managed/$_.dll" }
-& dotnet $compiler /nologo /target:library /nostdlib+ /deterministic+ "/out:$root/src/data/RussianFont.dll" $refs "$root/font/RussianFont.cs"
+    'Unity.ResourceManager', 'Unity.Addressables', 'Assembly-CSharp') | ForEach-Object { "/r:$managed/$_.dll" }
+$sources = @(Get-ChildItem -LiteralPath "$root/font" -Filter '*.cs' | ForEach-Object FullName)
+& dotnet $compiler /nologo /target:library /nostdlib+ /deterministic+ "/out:$root/src/data/RussianFont.dll" $refs $sources
 if ($LASTEXITCODE -ne 0) { throw 'Font component compilation failed.' }
 
 $options = @('--noconfirm', '--clean', '--onedir', '--name', '10MP-Russian',

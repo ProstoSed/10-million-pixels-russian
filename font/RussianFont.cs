@@ -22,6 +22,7 @@ public sealed class RussianFont : MonoBehaviour
         fallback.name = "Russian localization fallback";
         fallback.hideFlags = HideFlags.HideAndDontSave;
         TMP_Settings.fallbackFontAssets.Insert(0, fallback);
+        StatIconLayout.Initialize();
 
 #if VALIDATE
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-validateRussianLocalization") >= 0)
@@ -63,7 +64,8 @@ public sealed class RussianFont : MonoBehaviour
             glyphs = glyph.textElement != null && glyph.textElement.unicode == label.text[i] && glyph.isVisible;
         }
         Debug.Log($"[Russian localization] TextMeshPro produced the correct visible glyphs: {glyphs}");
-        Application.Quit(rows == 176 && play == "Играть" && glyphs ? 0 : 1);
+        bool cards = StatIconLayout.ValidateCards(locale);
+        Application.Quit(rows == 176 && play == "Играть" && glyphs && cards ? 0 : 1);
     }
 #endif
 }
