@@ -1,0 +1,17 @@
+{
+  "paths": {
+    "catalog": "10 Million Pixels_Data/StreamingAssets/aa/catalog.bin",
+    "bundle": "10 Million Pixels_Data/StreamingAssets/aa/StandaloneWindows64/localization-string-tables-english(en)_assets_all.bundle",
+    "runtime": "10 Million Pixels_Data/RuntimeInitializeOnLoads.json",
+    "font": "10 Million Pixels_Data/Managed/RussianFont.dll",
+    "assemblies": "10 Million Pixels_Data/ScriptingAssemblies.json"
+  },
+  "crc_offset": 3713,
+  "original_sha256": {
+    "10 Million Pixels_Data/StreamingAssets/aa/catalog.bin": "5c2e8cd6539bd0eafea13734f445297699853c18cedd58e3092248a0a3be7fde",
+    "10 Million Pixels_Data/StreamingAssets/aa/StandaloneWindows64/localization-string-tables-english(en)_assets_all.bundle": "a2e7dcc6b956ffb7b36a228cbceb3b2ef615868623d405c27ebd6ead7d28f818",
+    "10 Million Pixels_Data/RuntimeInitializeOnLoads.json": "cc9fb6e85cf9f5d8a0e2eff4a29acaa175eb2f9b605f730c492f3aba975ca5c4",
+    "10 Million Pixels_Data/Managed/RussianFont.dll": null,
+    "10 Million Pixels_Data/ScriptingAssemblies.json": "cb2bce0a8dea9de14dba47f8473801bad3d15f16dc40cdca74345a9ecc5dca05"
+  }
+}
