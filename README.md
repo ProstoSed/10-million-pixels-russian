@@ -6,8 +6,8 @@ Unofficial Windows patch for a build of 10 Million Pixels with three shipped loc
 
 ## Install
 
-1. Close the game. Extract the entire Windows ZIP from Releases. Keep the executable, scripts and `_internal` folder together.
-2. Open `Install.cmd`, paste the path to the folder containing `10 Million Pixels.exe` and press Enter. Any drive letter is supported. In Steam, use **Manage → Browse local files** to find that folder.
+1. Close the game. Download the Windows ZIP [from Releases](https://github.com/ProstoSed/10-million-pixels-russian/releases/latest) and extract it into a folder inside the game directory. In Steam, use **Manage → Browse local files** to find that directory.
+2. Open `Install.cmd`. It detects the game if the installer is in the game directory or in a folder directly inside it. If you extract the ZIP elsewhere, paste the path to the directory containing `10 Million Pixels.exe` when prompted.
 3. Start the game and select **English** in the language settings.
 
 Use `Restore.cmd` to restore the original files. Keep the in-game-folder backup `.10mp-ru-backup` until you restore. If installation was interrupted, close the game and run Restore before retrying. If the installer reports an unsupported build, open an issue with the reported filename and SHA-256. Please attach no game files.
@@ -32,7 +32,7 @@ $gameFolder = Read-Host "Paste the path to your game folder"
 .\Build-Release.ps1 -GamePath $gameFolder -Python .\.venv\Scripts\python.exe
 ```
 
-The release is written to `dist/10MP-Russian-0.1.0-windows-x64.zip`. For a direct check from the source directory, run `.\.venv\Scripts\python.exe src\patcher.py check $gameFolder`. The CLI also accepts `install` and `restore`.
+The release is written to `dist/10MP-Russian-0.1.1-windows-x64.zip`. For a direct check from the source directory, run `.\.venv\Scripts\python.exe src\patcher.py check $gameFolder`. The CLI also accepts `install` and `restore`.
 
 Verification for the supported build covers loading all 176 strings in Unity, Cyrillic glyph generation and the install/restore cycle. Individual screens have not been checked visually.
 

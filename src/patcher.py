@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import ctypes
 import hashlib
 import json
 import msvcrt
@@ -11,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 import zlib
+from ctypes import wintypes
 from pathlib import Path
 
 import UnityPy
@@ -159,6 +161,38 @@ def apply_files(game, replacements):
         raise
 
 
+def ensure_game_is_closed(executable):
+    processes = subprocess.check_output(
+        ["tasklist.exe", "/FI", f"IMAGENAME eq {EXE}", "/FO", "CSV", "/NH"],
+        text=True, errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = wintypes.DWORD, wintypes.BOOL, wintypes.DWORD
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = (
+        wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD),
+    )
+    kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    for row in csv.reader(processes.splitlines()):
+        if not row or row[0].lower() != EXE.lower():
+            continue
+        handle = kernel.OpenProcess(0x1000, False, int(row[1]))  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            if ctypes.get_last_error() == 87:  # The process exited before it could be opened.
+                continue
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            image = ctypes.create_unicode_buffer(32768)
+            length = wintypes.DWORD(len(image))
+            if not kernel.QueryFullProcessImageNameW(handle, 0, image, ctypes.byref(length)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            if Path(image.value).resolve() == executable:
+                raise ValueError("Close this copy of the game before installing or restoring.")
+        finally:
+            kernel.CloseHandle(handle)
+
+
 def run(game, profile, action):
     if not (game / EXE).is_file():
         raise ValueError(f"Select the folder containing {EXE}.")
@@ -167,12 +201,7 @@ def run(game, profile, action):
         print("Compatible game files verified.")
         return
 
-    processes = subprocess.check_output(
-        ["tasklist.exe", "/FI", f"IMAGENAME eq {EXE}", "/FO", "CSV", "/NH"],
-        text=True, errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
-    )
-    if any(row and row[0].lower() == EXE.lower() for row in csv.reader(processes.splitlines())):
-        raise ValueError("Close the game before installing or restoring.")
+    ensure_game_is_closed(game / EXE)
 
     backup = game / BACKUP
     backup.mkdir(exist_ok=True)
@@ -204,10 +233,21 @@ def main():
     parser.add_argument("game", type=Path, nargs="?")
     args = parser.parse_args()
     try:
-        game = args.game or Path(input("Game folder (paste its path): ").strip().strip('"'))
+        game = args.game
+        if game is None:
+            launcher = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve()
+            package = launcher.parent
+            game = next((folder for folder in (package, package.parent) if (folder / EXE).is_file()), None)
+            if game is None:
+                entered = input("Game folder (paste its path): ").strip().strip('"')
+                if not entered:
+                    raise ValueError(f"Select the folder containing {EXE}.")
+                game = Path(entered)
+            else:
+                print(f"Detected game folder: {game}")
         profile = json.loads((RESOURCES / "windows-build.json").read_bytes())
         run(game.resolve(), profile, args.action)
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (EOFError, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Error: {error}\n")
 
 
